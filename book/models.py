@@ -25,6 +25,7 @@ class Book(models.Model):
     count_pages = models.PositiveIntegerField(validators=[MinValueValidator(1), MaxValueValidator(9999999)], verbose_name='Type in the number of pages')
     create_date_book = models.DateField(verbose_name='Type in the date of the publishing the book', blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    views = models.PositiveIntegerField(default=0, null=True)
 
     def __str__(self):
         return f'{self.title}-{self.author}'

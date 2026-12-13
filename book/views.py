@@ -3,6 +3,8 @@ from django.http import HttpResponse
 from django.utils import timezone
 from book.models import  Book
 from book.forms import BookForm
+from django.core.paginator import Paginator
+from django.db.models import F
 
 def about_me_view(request):
     if request.method == 'GET':
@@ -22,11 +24,22 @@ def show_date_time_view(request):
 def book_list_view(request):
     if request.method == 'GET':
         book_list = Book.objects.all().order_by('-id')
-    return render(request, 'book_list.html', {'book_list': book_list})
+        paginator_book = Paginator(book_list, 3)
+        page = request.GET.get('page')
+        page_obj = paginator_book.get_page(page)
+
+    return render(request, 'book_list.html', {'book_list': page_obj})
 
 def book_detail_view(request, id):
-    if request.method == 'GET':
+    if request.method == 'GET':       
         book_id = get_object_or_404(Book, id=id)
+        views_book = request.session.get('viewed_book', [])
+        if id not in views_book:
+            book_id.views = F('views') + 1
+            book_id.save()
+            book_id.refresh_from_db()
+        views_book.append(id)
+        request.session['viewed_book'] = views_book
     return render(request, 'book_detail.html', {'book_id': book_id})
 
 def create_book_view(request):
@@ -34,7 +47,7 @@ def create_book_view(request):
         form_obj = BookForm(request.POST, request.FILES)
         if form_obj.is_valid():
             form_obj.save()
-            return redirect('/book_list/')
+            return redirect('book_list')
     else:
         form_obj = BookForm()
 
@@ -46,7 +59,7 @@ def update_book_view(request, id):
         form_obj = BookForm(request.POST, request.FILES, instance=book_id)
         if form_obj.is_valid():
             form_obj.save()
-            return redirect('/book_list/')
+            return redirect('book_list')
     else:
         form_obj = BookForm(instance=book_id)
     return render(request, 'update_book.html', {'form': form_obj, 'book_id': book_id})
@@ -54,4 +67,14 @@ def update_book_view(request, id):
 def delete_book_view(request, id):
     book_id = get_object_or_404(Book, id=id)
     book_id.delete()
-    return redirect('/book_list/')
+    return redirect('book_list')
+
+def search_view(request):
+    query = request.GET.get('q', '')
+    if query:
+        book_list = Book.objects.filter(title__icontains=query)
+    else:
+        return HttpResponse('We don\'t have this book')
+
+    return render(request, 'book_list.html', {'book_list': book_list})
+

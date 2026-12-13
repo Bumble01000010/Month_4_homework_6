@@ -1,0 +1,25 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library.kg</title>
+  <link rel="stylesheet" href="{% static 'css/header_footer.css' %}">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">Noir<span>.</span></div>
+      <nav class="nav">
+        <a href="{% url 'cloth_list' %}">Cloth</a>
+        <a href="{% url 'book_list' %}">Books</a>
+        <a href="{% url 'register' %}" class="signup">Sign Up</a>
+        <a href="{% url 'log_in' %}" class="signin">Sign In</a>
+        <div class="divider"></div>
+        <a href="/admin/" class="admin">⚙ Admin Login</a>
+      </nav>
+    </div>
+  </header>
+ 
