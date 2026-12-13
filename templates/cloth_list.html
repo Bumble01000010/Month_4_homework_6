@@ -1,0 +1,15 @@
+<ul style="list-style-type: none">
+    {% for i in purchase %}
+        <li>{{ i.cloth }}</li>
+        <li>Bought by {{ i.buyer }}</li>
+        <li>{{ i.buyer }} gave it a grade of {{ i.reviews.first.grade }}</li>
+        <li>
+            Average grade of product:
+            {% if i.product_avg_grade is not None %}
+                {{ i.product_avg_grade|floatformat:1 }}
+            {% else %}
+                No reviews yet
+            {% endif %}
+        </li>
+    {% endfor %}
+</ul>

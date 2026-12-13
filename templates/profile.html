@@ -1,0 +1,14 @@
+<h1>Personal account</h1>
+
+<ul>
+    <form action="/logout/">
+        {% csrf_token %}
+        <button type="submit">Log out</button>
+    </form>
+    <li>
+        <h2>Account: {{user.username}}</h2>
+        <img src="{{user.photo.url}}" alt="Photo" width="300">
+        <p>Blood Type: {{user.blood_type}}</p>
+        <p>Pin Code: {{user.pin_code}}</p>
+    </li>
+</ul>
